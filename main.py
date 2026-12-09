@@ -1,4 +1,9 @@
-from calculator_alerts import calculate_fuel_cost, generate_system_alerts
+from calculator_alerts import (
+    calculate_fuel_cost,
+    generate_system_alerts,
+    load_budget_history,
+    save_budget_history,
+)
 from countries import (
     get_available_codes_text,
     search_countries,
@@ -163,6 +168,11 @@ def handle_fuel_calculator(session_state):
     print(f"Remaining Budget       : {calc_result['remaining_budget']:,.2f}")
     print("-" * 50)
 
+    if save_budget_history(
+        calc_result, distance, efficiency, petrol_price, days, income, expenses
+    ):
+        print("  [Saved] Calculation added to report.txt")
+
 
 def handle_alerts(session_state):
     print("\n--- [5] SMART SYSTEM & THRESHOLD ALERTS ---")
@@ -190,6 +200,15 @@ def handle_view_cache():
         )
 
 
+def handle_view_history():
+    print("\n--- [7] SAVED BUDGET HISTORY (report.txt) ---")
+    history = load_budget_history()
+    if not history:
+        print("  No saved budget history yet. Run Option 4 first.")
+        return
+    print(history)
+
+
 def main():
     session_state = {
         "last_weather": None,
@@ -204,10 +223,11 @@ def main():
         print("4. Daily Commute & Fuel Budget Calculator")
         print("5. View Smart Alerts (Weather + Budget + Data Status)")
         print("6. View Saved Offline Cache (cache.json)")
+        print("7. View Saved Budget History (report.txt)")
         print("0. Exit Program")
         print("-" * 64)
 
-        choice = input("Enter your choice (0-6): ").strip()
+        choice = input("Enter your choice (0-7): ").strip()
 
         if choice == "1":
             handle_weather_screen(session_state)
@@ -221,11 +241,13 @@ def main():
             handle_alerts(session_state)
         elif choice == "6":
             handle_view_cache()
+        elif choice == "7":
+            handle_view_history()
         elif choice == "0":
             print("\nGoodbye! Exiting World Pulse Lite.")
             break
         else:
-            print("\n  [!] Invalid choice! Please enter a number between 0 and 6.")
+            print("\n  [!] Invalid choice! Please enter a number between 0 and 7.")
 
 
 if __name__ == "__main__":

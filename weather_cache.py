@@ -15,7 +15,7 @@ def load_cache():
         return {}
     try:
         with open(CACHE_FILE, "r", encoding="utf-8") as file:
-            return json.load(file)
+            return json.load(file) # Here when the raw json string comes , json.load() converts that into python dictionary
     except (json.JSONDecodeError, OSError):
         return {}
 
